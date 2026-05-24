@@ -68,12 +68,10 @@ def player_attack_action(player, monsters, game_map):
         return f"No enemies in range! (Sword range: {player.weapon.attack_range})"
 
     path = ray_path(player.x, player.y, target.x, target.y)
-
-    path = ray_path(player.x, player.y, target.x, target.y)
     for (px, py) in path[:-1]:
         if game_map[py][px] == '#':
             game_map[py][px] = '.'
-            player.ap -= player.ATTACK_COST
+            player.ap -= player.weapon.ap_cost
             return f"You hit a wall at ({px},{py})! It crumbles."
 
     dmg = player.attack(target, damage)
@@ -87,14 +85,15 @@ def player_attack_action(player, monsters, game_map):
 ## Advance part: Lecture 9 File Input/Output
 # save_game
 def save_game(game_map, player, monsters, turn):
+    safe_name = player.name.replace(',', ' ').replace('\n', ' ').strip() or "Hero"
     with open(SAVE_FILE, 'w') as f:
         # turn
         f.write(f"turn,{turn}\n")
         # player
-        f.write(f"player,{player.x},{player.y},{player.hp},{player.ap},{player.kills},{player.weapon.name},{player.name}\n")
+        f.write(f"player,{player.x},{player.y},{player.hp},{player.ap},{player.kills},{player.weapon.name},{safe_name}\n")
         # monsters
         for m in monsters:
-            f.write(f"monster,{type(m).__name__},{m.x},{m.y},{m.hp}\n")
+             f.write(f"monster,{type(m).__name__},{m.x},{m.y},{m.hp},{m.max_hp}\n")
         # map
         f.write("map\n")
         for row in game_map:
@@ -105,36 +104,55 @@ def save_game(game_map, player, monsters, turn):
 def load_game():
     if not os.path.exists(SAVE_FILE):
         return None
- 
-    with open(SAVE_FILE, 'r') as f:
-        lines = f.readlines()
- 
-    game_map = []
-    monsters = []
-    turn = 1
-    player_data = None
-    reading_map = False
+
+    # Advance topic Week 10 'try/except'
+    try:
+        with open(SAVE_FILE, 'r') as f:
+            lines = f.readlines()
+
+        game_map = []
+        monsters = []
+        turn = 1
+        player_data = None
+        reading_map = False
+
+        type_map = {'Goblin': Goblin, 'Ogre': Ogre, 'Dragon': Dragon}
+
+        # read and reload
+        for line in lines:
+            line = line.strip()
+            if not line:
+                continue
+
+            if line.startswith('turn'):
+                turn = int(line.split(',')[1])
+
+            elif line.startswith('player'):
+                player_data = line.split(',', 7)
+
+            elif line.startswith('monster'):
+                parts = line.split(',')
+                cls = type_map[parts[1]]
+                m = cls(int(parts[2]), int(parts[3]))
+                m.hp = int(parts[4])
+                if len(parts) > 5:
+                    m.max_hp = int(parts[5])
+                monsters.append(m)
+
+            elif line == 'map':
+                reading_map = True
+
+            elif reading_map:
+                game_map.append(line.split(','))
+
+        if player_data is None or not game_map:
+            return None
+
+        return game_map, player_data, monsters, turn
+
+    except (ValueError, IndexError, KeyError, IOError):
+        return None
     
-    # read and reload
-    for line in lines:
-        line = line.strip()
-        if line.startswith('turn'):
-            turn = int(line.split(',')[1])
-        elif line.startswith('player'):
-            player_data = line.split(',')
-        elif line.startswith('monster'):
-            parts = line.split(',')
-            type_map = {'Goblin': Goblin, 'Ogre': Ogre, 'Dragon': Dragon}
-            cls = type_map[parts[1]]
-            m = cls(int(parts[2]), int(parts[3]))
-            m.hp = int(parts[4])
-            monsters.append(m)
-        elif line == 'map':
-            reading_map = True
-        elif reading_map and line:
-            game_map.append(line.split(','))
- 
-    return game_map, player_data, monsters, turn
 
 # record
 def save_record(player, turn):

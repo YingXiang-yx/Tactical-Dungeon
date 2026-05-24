@@ -397,7 +397,7 @@ class DungeonApp(tk.Tk):
     def load_game(self):
         state = load_game()
         if state is None:
-            messagebox.showinfo("Load Game", "No save file found.", parent=self)
+            messagebox.showinfo("Load Game", "No save file found or save file is corrupted.", parent=self)
             return
         game_map, player, monsters, turn = reconstruct_from_save(state)
         messagebox.showinfo("Load Game", f"Save loaded! Resuming from Turn {turn}.", parent=self)

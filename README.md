@@ -48,6 +48,7 @@ After operating, the game have 2 ending 'VICTORY!' and 'DEFEATED'.
 This project use at least 2 advanced topic:
 Firstly, the whole map is follow the topic in Lecture12: 'Multi-dimensional Lists and Numpy Arrays';
 Then, in action.py when I savegame or records, I use 'File Input/Output' in Lecture 9;
+Besides, I also use try/except in load_game() function which is mentioned in Lecture 10;
 Finally, during use while, I add return/break as 'More Flow Control' in Lecture 8.
 
 **AI USE DECLARATION**:

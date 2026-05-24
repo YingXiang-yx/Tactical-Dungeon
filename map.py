@@ -34,7 +34,11 @@ def base_map():
 
 # remove check
 def walkable(game_map, x, y):
-    return game_map[y][x] not in ('-','|','#')
+    if y < 0 or y >= len(game_map):
+        return False
+    if x < 0 or x >= len(game_map[0]):
+        return False
+    return game_map[y][x] not in ('-', '|', '#')
 
 # place monster
 def place_creature(game_map, occupied):

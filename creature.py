@@ -139,16 +139,25 @@ class Monster(Creature):
     
     # attack or move
     def take_turn(self, player, game_map, monsters):
+        moved_steps = 0
         for i in range(self.move_range):
             if self.distance_to(player) > self.attack_range:
                 moved = self.step_toward(player, game_map, monsters)
                 if not moved:
                     break
-        
-        if self.distance_to(player) <= self.attack_range and not self.wall_in_path(player, game_map):
+                moved_steps += 1
+
+        in_range = self.distance_to(player) <= self.attack_range
+        blocked = in_range and self.wall_in_path(player, game_map)
+
+        if in_range and not blocked:
             player.be_damaged(self.attack_power)
             return f"{self.symbol} attacks you for {self.attack_power}!"
-        return f"{self.symbol} moves closer..."
+        if blocked:
+            return f"{self.symbol} has no clear line of sight: a wall blocks it."
+        if moved_steps > 0:
+            return f"{self.symbol} moves closer..."
+        return f"{self.symbol} holds position."
         
 # create monster(after testing by myself, this number is more fittable to win)
 class Goblin(Monster):
