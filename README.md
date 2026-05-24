@@ -8,10 +8,6 @@ This game was inspired by Mario + Rabbids Kingdom Battle, a turn-based tactical 
 
 **Package Requirements**: No additional installation is required. All libraries used are part of Python's standard library.
 
-**HOW TO RUN**:Run the following command in the project folder:
- 
-    python3 main.py
-
 **FILE DESCRIPTIONS-Structure & Documentation**
 The whole project have 4 python files and 2 text files. While the text files, including records.txt and savegame.txt, do not need to appear at the beginning and will show when loading the code.
 
@@ -28,6 +24,25 @@ action.py
 
 main.py
     The main entry point of the program. Contains the tkinter GUI, including all windows (main menu, game screen, dialogs), keyboard input handling, and game flow control.
+
+**HOW TO RUN**:Run the following command in the project folder:
+ 
+    python3 main.py
+
+**HOW TO PLAY**:
+Run `main.py` to open the main menu, which has four options:
+    - 'New Game' — start a fresh run
+    - 'Load Game' — resume your last saved game
+    - 'Records' — view past results
+    - 'Quit' — exit
+
+After click 'New Game', You'll see a quick instructions screen, then a name prompt (defaults to 'Hero' if left blank), then a randomly assigned weapon. Click through to enter the dungeon.
+
+In side the game, you can press 'A/S/D/W' to move, press 'F' to attack, press 'M' to save, press 'E' to end the round early, press 'Q' to menu.
+
+During operating, you can press 'M' at any time before close the game. Then you can press 'Load Game' on the menu and continue playing next time.
+
+After operating, the game have 2 ending 'VICTORY!' and 'DEFEATED'.
 
 **Advanced Concepts**:
 This project use at least 2 advanced topic:

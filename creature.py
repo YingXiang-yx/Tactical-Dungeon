@@ -72,7 +72,7 @@ class Sword(Weapon):
 
 class Bomb(Weapon):
     def __init__(self):
-        super().__init__(name='Bomb', attack_power=6, ap_cost=3, attack_range='area')
+        super().__init__(name='Bomb', attack_power=8, ap_cost=3, attack_range='area')
 
 
 # monster
@@ -95,7 +95,7 @@ class Monster(Creature):
         while not (cx == x1 and cy == y1):
             e2 = 2 * err
             if e2 > -dy: err -= dy; cx += sx
-            if e2 < dx:  err += dx; cy += sy
+            if e2 < dx: err += dx; cy += sy
             if cx == x1 and cy == y1:
                 break
             if game_map[cy][cx] == '#':
@@ -161,7 +161,7 @@ class Ogre(Monster):
 
 class Dragon(Monster):
     def __init__(self, x, y):
-        super().__init__(x, y, hp=25, attack_power=6, symbol='D', move_range=1, attack_range=2)
+        super().__init__(x, y, hp=25, attack_power=5, symbol='D', move_range=1, attack_range=2)
 
 
 if __name__ == '__main__':

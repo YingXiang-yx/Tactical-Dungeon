@@ -139,7 +139,7 @@ def load_game():
 # record
 def save_record(player, turn):
     with open(RECORDS_FILE, 'a') as f:
-        f.write(f"{player.kills},{turn},{player.hp}\n")
+        f.write(f"{player.name},{player.kills},{turn},{player.hp}\n")
 
 def display_records():
     if not os.path.exists(RECORDS_FILE):
@@ -155,14 +155,15 @@ def display_records():
     for line in lines:
         parts = line.strip().split(',')
         records.append({
-            'kills': int(parts[0]),
-            'turns': int(parts[1]),
-            'hp':    int(parts[2])
+            'name': parts[0],
+            'kills': int(parts[1]),
+            'turns': int(parts[2]),
+            'hp': int(parts[3])
         })
  
     records.sort(key=lambda r: r['kills'], reverse=True)
  
-    result = ["The best time:"]
+    result = ["Records:"]
     for i, r in enumerate(records[:5], 1):
-        result.append(f"#{i}  Kills:{r['kills']}  Turns:{r['turns']}  HP left:{r['hp']}")
+        result.append(f"#{i}  {r['name']}  Kills:{r['kills']}  Turns:{r['turns']}  HP left:{r['hp']}")
     return "\n".join(result)

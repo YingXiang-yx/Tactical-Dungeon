@@ -2,6 +2,7 @@ import random
 
 MAP_SIZE = 10
 
+## Advance part: Lecture 12 Multi-dimensional Lists
 # creat map with the expand boundaries
 def create_map():
     origin_map = []

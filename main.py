@@ -10,19 +10,19 @@ from creature import Player, Goblin, Ogre, Dragon, Sword, Bomb
 from action import player_attack_action, save_game, load_game, save_record, display_records
 
 # Color correspondence table
-BG       = "#f5f0e8"
-PANEL    = "#ede8df"
-BORDER   = "#c8bfb0"
-FG       = "#2c2416"
-FG2      = "#7a6e60"
-GREEN    = "#2e7d32"
-RED      = "#c0392b"
-AMBER    = "#b45309"
-BLUE     = "#1565c0"
-PURPLE   = "#6a1b9a"
-TEAL     = "#00695c"
+BG = "#f5f0e8"
+PANEL = "#ede8df"
+BORDER = "#c8bfb0"
+FG = "#2c2416"
+FG2 = "#7a6e60"
+GREEN = "#2e7d32"
+RED = "#c0392b"
+AMBER = "#b45309"
+BLUE = "#1565c0"
+PURPLE = "#6a1b9a"
+TEAL  = "#00695c"
 
-CELL_SIZE  = 34
+CELL_SIZE = 34
 MAP_OFFSET = 2
 
 SYMBOL_COLOR = {
@@ -88,18 +88,18 @@ class GameScreen(tk.Frame):
     def __init__(self, master, game_map, player, monsters, turn, on_exit):
         super().__init__(master, bg=BG)
         self.pack(fill="both", expand=True)
-        self.game_map  = game_map
-        self.player    = player
-        self.monsters  = monsters
-        self.turn      = turn
-        self.on_exit   = on_exit
+        self.game_map = game_map
+        self.player = player
+        self.monsters = monsters
+        self.turn = turn
+        self.on_exit = on_exit
         self.log_lines = []
-        self._player_phase = True
+        self.player_phase = True
 
         self.build_ui()
         self.refresh()
         self.focus_set()
-        self.bind("<Key>", self._on_key)
+        self.bind("<Key>", self.on_key)
 
     # ui
     def build_ui(self):
@@ -110,8 +110,10 @@ class GameScreen(tk.Frame):
 
         top = tk.Frame(self, bg=BG)
         top.pack(fill="x", padx=16, pady=(12, 0))
-        self._turn_lbl  = tk.Label(top, bg=BG, fg=FG2, font=("Courier New", 11))
+        self._turn_lbl = tk.Label(top, bg=BG, fg=FG2, font=("Courier New", 11))
         self._turn_lbl.pack(side="left")
+        self._name_lbl = tk.Label(top, bg=BG, fg=FG, font=("Courier New", 11, "bold"))
+        self._name_lbl.pack(side="right")
 
         # map canvas
         self._canvas = tk.Canvas(self, width=canvas_w, height=canvas_h,
@@ -121,9 +123,9 @@ class GameScreen(tk.Frame):
         # status bar
         sb = tk.Frame(self, bg=PANEL, padx=16, pady=8)
         sb.pack(fill="x", padx=16)
-        self._hp_lbl     = tk.Label(sb, bg=PANEL, fg=RED,    font=("Courier New", 13))
-        self._ap_lbl     = tk.Label(sb, bg=PANEL, fg=BLUE,   font=("Courier New", 13))
-        self._kills_lbl  = tk.Label(sb, bg=PANEL, fg=AMBER,  font=("Courier New", 13))
+        self._hp_lbl = tk.Label(sb, bg=PANEL, fg=RED,    font=("Courier New", 13))
+        self._ap_lbl = tk.Label(sb, bg=PANEL, fg=BLUE,   font=("Courier New", 13))
+        self._kills_lbl = tk.Label(sb, bg=PANEL, fg=AMBER,  font=("Courier New", 13))
         self._weapon_lbl = tk.Label(sb, bg=PANEL, fg=PURPLE, font=("Courier New", 13))
         for w in (self._hp_lbl, self._ap_lbl, self._kills_lbl, self._weapon_lbl):
             w.pack(side="left", padx=10)
@@ -144,8 +146,8 @@ class GameScreen(tk.Frame):
         bottom.pack(pady=(4, 8))
         for txt, cmd, color in [
             ("End Turn", self.end_turn, BLUE),
-            ("Save",     self.save,     AMBER),
-            ("Menu",     self.quit_to_menu, FG2),
+            ("Save", self.save,     AMBER),
+            ("Menu", self.quit_to_menu, FG2),
         ]:
             tk.Button(bottom, text=txt, width=10, pady=5,
                       bg=PANEL, fg=color, relief="flat",
@@ -172,8 +174,8 @@ class GameScreen(tk.Frame):
         for y in range(rows):
             for x in range(cols):
                 sym = display[y][x]
-                cx  = x * CELL_SIZE
-                cy  = y * CELL_SIZE
+                cx = x * CELL_SIZE
+                cy = y * CELL_SIZE
                 fill = SYMBOL_COLOR.get(sym, "#ddd8ce")
                 bg_fill = "#ddd8ce" if sym == "." else fill if sym in ("-","|","#") else "#ede8df"
                 c.create_rectangle(cx, cy, cx+CELL_SIZE, cy+CELL_SIZE,
@@ -191,10 +193,11 @@ class GameScreen(tk.Frame):
         # status
         p = self.player
         self._turn_lbl.config(text=f"Turn {self.turn}")
-        self._hp_lbl.config(text=f"♥ HP {p.hp}/{p.max_hp}")
-        self._ap_lbl.config(text=f"◈ AP {p.ap}/{p.MAX_AP}")
-        self._kills_lbl.config(text=f"☠ Kills {p.kills}")
-        self._weapon_lbl.config(text=f"⚔ {p.weapon.name} ATK{p.weapon.attack_power}")
+        self._name_lbl.config(text=f"{p.name}")
+        self._hp_lbl.config(text=f"HP {p.hp}/{p.max_hp}")
+        self._ap_lbl.config(text=f"AP {p.ap}/{p.MAX_AP}")
+        self._kills_lbl.config(text=f"Kills {p.kills}")
+        self._weapon_lbl.config(text=f"{p.weapon.name} ATK{p.weapon.attack_power}")
 
         living = [m for m in self.monsters if m.alive()]
         if living:
@@ -212,21 +215,29 @@ class GameScreen(tk.Frame):
         self.refresh()
 
     # do action
-    def _on_key(self, event):
-        if not self._player_phase:
+    def on_key(self, event):
+        if not self.player_phase:
             return
         k = event.keysym.upper()
-        if   k in ("W", "UP"):    self.move(0, -1)
-        elif k in ("S", "DOWN"):  self.move(0,  1)
-        elif k in ("A", "LEFT"):  self.move(-1, 0)
-        elif k in ("D", "RIGHT"): self.move(1,  0)
-        elif k == "F":            self.attack()
-        elif k == "E":            self.end_turn()
-        elif k == "M":            self.save()
-        elif k == "Q":            self.quit_to_menu()
+        if k in ("W", "UP"):    
+            self.move(0, -1)
+        elif k in ("S", "DOWN"):  
+            self.move(0,  1)
+        elif k in ("A", "LEFT"):  
+            self.move(-1, 0)
+        elif k in ("D", "RIGHT"): 
+            self.move(1,  0)
+        elif k == "F":            
+            self.attack()
+        elif k == "E":            
+            self.end_turn()
+        elif k == "M":            
+            self.save()
+        elif k == "Q":            
+            self.quit_to_menu()
 
     def move(self, dx, dy):
-        if not self._player_phase:
+        if not self.player_phase:
             return
         if not self.player.can_move():
             self._log("Not enough AP to move!")
@@ -236,7 +247,7 @@ class GameScreen(tk.Frame):
         self.check_ap()
 
     def attack(self):
-        if not self._player_phase:
+        if not self.player_phase:
             return
         msg = player_attack_action(self.player, self.monsters, self.game_map)
         self._log(msg)
@@ -251,9 +262,9 @@ class GameScreen(tk.Frame):
             self.after(600, self.monster_turn)
 
     def end_turn(self):
-        if not self._player_phase:
+        if not self.player_phase:
             return
-        self._player_phase = False
+        self.player_phase = False
         self.after(300, self.monster_turn)
 
     def save(self):
@@ -266,7 +277,7 @@ class GameScreen(tk.Frame):
 
     # monster run
     def monster_turn(self):
-        self._player_phase = False
+        self.player_phase = False
         logs = []
         for m in self.monsters:
             if m.alive():
@@ -282,7 +293,7 @@ class GameScreen(tk.Frame):
 
         self.turn += 1
         self.player.reset_ap()
-        self._player_phase = True
+        self.player_phase = True
         self.refresh()
 
     # when end(2 condition)
@@ -410,8 +421,8 @@ def reconstruct_from_save(state):
     player_name = player_data[7] if len(player_data) > 7 else "Hero"
     weapon = Sword() if weapon_name == "Sword" else Bomb()
     player = Player(int(player_data[1]), int(player_data[2]), player_name, weapon)
-    player.hp    = int(player_data[3])
-    player.ap    = int(player_data[4])
+    player.hp = int(player_data[3])
+    player.ap = int(player_data[4])
     player.kills = int(player_data[5])
     return game_map, player, monsters, turn
 
@@ -421,11 +432,12 @@ class InstructionsDialog(tk.Toplevel):
                 "- | = Border (indestructible)")
     CONTROLS = ("W/A/S/D = Move    (costs 1 AP)", "F       = Attack  (costs 2 AP)",
                 "E       = End Turn", "M       = Save Game", "Q       = Quit to Menu")
-    TIPS     = ("- Attack auto-targets nearest enemy",
-                "- Walls block attacks but can be destroyed",
-                "- You have 5 AP per turn",
-                "- Eliminate all enemies to win!")
+    TIPS = ("- Attack auto-targets nearest enemy",
+            "- Walls block attacks but can be destroyed",
+            "- You have 5 AP per turn",
+            "- Eliminate all enemies to win!")
 
+    # window: introduction
     def __init__(self, parent):
         super().__init__(parent)
         self.title("How to Play")
